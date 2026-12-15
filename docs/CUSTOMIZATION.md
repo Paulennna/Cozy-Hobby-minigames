@@ -1,55 +1,21 @@
-# File map and customization
+# How the app works
 
-## Important files
+App.tsx owns the active activity and expo-audio player. RoomScreen remains mounted so it remembers the lamp, selected item and menu state while another screen is visible. The device clock is checked on mount, every 30 seconds and when app state changes. Change isNight in src/config/roomLayout.ts to adjust the 06:00 to 18:00 local daytime window. Colors are in src/config/theme.ts. The display face is Irish Grover from the Expo Google Fonts package.
 
-| File | What it controls |
-| --- | --- |
-| `App.tsx` | Switches between menu, room, crochet, and matching using one `screen` state variable. Unmounting a game clears its local state. |
-| `index.ts` | Expo entry point; registers `App`. Usually leave it alone. |
-| `app.json` | App name, portrait orientation, light appearance, and iOS app identifier. |
-| `src/config/theme.ts` | Shared colors, text styles, and panel styling. |
-| `src/config/artwork.ts` | All optional local image references and placeholder labels. |
-| `src/config/roomLayout.ts` | Room aspect ratio and each object's position and size. |
-| `src/config/gameSettings.ts` | Stitch goal, number of stitch positions, and mismatch delay. |
-| `src/components/Artwork.tsx` | Reusable image-or-placeholder renderer. |
-| `src/components/RoomObject.tsx` | Image and aligned touch target with press feedback. |
-| `src/components/CozyButton.tsx` | Shared button styling and press feedback. |
-| `src/components/Screen.tsx` | Safe areas, centered content, and scrolling on short screens. |
-| `src/screens/MainMenuScreen.tsx` | Working title and Play as Guest button. |
-| `src/screens/RoomScreen.tsx` | Placeholder room decoration and hobby object connections. |
-| `src/screens/CrochetScreen.tsx` | Stitch buttons, progress, completion, and replay. |
-| `src/screens/MatchingScreen.tsx` | Six cards, mismatch timer, completion, and replay. |
-| `src/games/crochetLogic.ts` | Which stitch is highlighted and which taps count. |
-| `src/games/matchingLogic.ts` | Deck shuffle and matching rules; guards rapid taps and old timer events. |
-| `assets/art/` | Your room, object, and card PNGs. Empty until you add drawings. |
-| `tests/gameLogic.test.ts` | Repeatable tests for both games and room bounds. |
-| `package.json` / `package-lock.json` | Commands and compatible, locked dependencies. |
+## Sudoku
 
-## Small changes to try
+src/games/sudoku.ts stores one 81-character puzzle in row order. A zero means empty. A new game shuffles the digits with Fisher–Yates, optionally swaps rows with columns by transposing the board, and optionally rotates it 180°. These operations preserve all Sudoku constraints and the unique solution. Variations have the same underlying difficulty. To add difficulty levels, supply additional validated seeds.
 
-**Colors:** change the hex values in `src/config/theme.ts`. For example, `sage` changes button fills and `cream` changes screen backgrounds. `highlight` changes the active crochet stitch. Keep text readable against backgrounds.
+For a zero-based cell i, the row is floor(i / 9), column is i modulo 9 and the box is given by floor(i / 27) and floor((i modulo 9) / 3). Two different cells sharing a row, column or box cannot have the same nonzero value. The screen keeps the original clues separate from the working board, locks clues, highlights peers, marks both ends of a duplicate red and accepts a full conflict-free grid. A legal entry may still lead to a dead end. Select a square and use ⌫ to reconsider a move.
 
-**Text:** change the text inside the appropriate screen file. The menu's “Cozy Room” title is in `MainMenuScreen.tsx`; the home-screen app display name is `app.json` → `expo.name`. Placeholder and accessibility object labels are in `artwork.ts`.
+The automated test fills only cells with exactly one legal digit. Reaching a full valid grid by forced moves proves this puzzle has a unique solution. A future harder puzzle might need more advanced techniques or a solution-counting solver in its test.
 
-**Object placement:** edit `left`, `top`, `width`, and `height` in `roomLayout.ts`. These fractions are relative to the background, never absolute phone pixels. See [Add My Artwork](ADD_MY_ARTWORK.md).
+## Arcade and matching
 
-**Game pace:** edit `gameSettings.ts`:
+src/games/arcade.ts advances a 300-unit board at 120 steps per simulated second. Arcade.tsx scales touch coordinates to that board, caps long frame gaps and pauses on backgrounding. Drag anywhere across the board. In Brick Break, paddle impact position steers the rebound. Clear all 24 bricks. In Star Catch, catch 10 stars as their speed increases. Three misses end either game. Replay resets the round.
 
-```ts
-export const gameSettings = {
-  stitchGoal: 10,                // Positive whole number of taps needed to finish.
-  stitchPositions: 5,           // Highlight loops through these stitch buttons.
-  unmatchedCardDelayMs: 900,     // How long two wrong cards remain visible.
-};
-```
+Matching shuffles three pairs, keeps matches and hides mismatches after 900 ms. A round identifier protects replays from old timers. Change the delay and crochet goals in src/config/gameSettings.ts.
 
-For this first version, keep five stitch positions so the buttons fit comfortably. The matching board stays at six cards and three pairs. Restart the app after changing settings to begin a fresh round; Fast Refresh can preserve earlier state.
+## Coloring next
 
-## How the state works
-
-- `App.screen` records the active screen. Callback props such as `onBack` ask App to change that value.
-- Crochet's `completedStitches` records accepted taps. The next highlight is `completedStitches % stitchPositions`. A tap carries the step seen on screen; the reducer rejects duplicate taps from an old render. No penalty or timer is used.
-- Matching's `cards` records the shuffled deck. `revealedIds` holds up to two unmatched face-up cards; `matchedIds` holds all permanent matches. Comparing pair names decides whether the second card matches.
-- Matching's `round` increases on replay. Delayed hide events from older rounds are ignored. The timer effect starts only when two unmatched cards are visible and clears its timeout on replay or unmount. While waiting, the board ignores more taps.
-
-These rules are separate from artwork, so replacing PNGs never changes the games. This prototype intentionally does not save progress when you exit or restart the app.
+The book currently highlights and displays a coming-soon message. Store line art in assets/art/coloring. For tap-to-fill, export closed SVG regions with stable IDs. A flattened PNG alone has no region IDs. Add a screen with a palette and a map of region IDs to colors, register it in App.tsx and remove the coloring exclusions in RoomScreen once the screen exists. Test returning to the room and decide whether to save progress.

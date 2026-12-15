@@ -15,7 +15,6 @@ export function Artwork({ item, resizeMode = 'contain', compact = false }: Props
     <View style={styles.placeholder} accessible={false}>
       <Text style={[styles.emoji, compact && styles.smallEmoji]}>{item.emoji}</Text>
       <Text style={styles.label}>{item.label}</Text>
-      <Text style={styles.note}>Placeholder art</Text>
     </View>
   );
 }
@@ -25,5 +24,4 @@ const styles = StyleSheet.create({
   placeholder: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: 6, gap: 3 },
   emoji: { fontSize: 44 }, smallEmoji: { fontSize: 30 },
   label: { fontSize: 12, color: colors.ink, textAlign: 'center', fontWeight: '600' },
-  note: { fontSize: 10, color: colors.muted, textAlign: 'center' },
 });

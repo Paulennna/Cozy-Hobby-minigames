@@ -1,92 +1,36 @@
-# Add My Artwork
+# Asset handoff
 
-All app artwork image references live in **`src/config/artwork.ts`**. `Artwork.tsx` shows the labeled emoji placeholder when `image` is `null`, and a React Native `Image` when you supply a source. Game rules and navigation do not need editing.
+Start at the project root. Drop the files below into assets, then open **src/config/artwork.ts** and replace the corresponding null with a literal require. A filename alone does not register a new image with Metro. Existing day.jpg and room.mp3 can be overwritten without changing code.
 
-## 1. Export from Procreate
+| File under assets/ | Setting | Export |
+|---|---|---|
+| art/room/day.jpg | room.day | Already included from Figma layer 20:26 |
+| art/room/night.jpg | room.night | Same camera and furniture as day |
+| art/room/preview.jpg | room.preview | Optional start cover without text or buttons |
+| art/objects/sudoku.png | room.objects.sudoku | Sudoku sheet |
+| art/objects/coloring.png | room.objects.coloring | Coloring book cover |
+| art/objects/lamp.png | room.objects.lamp | Unlit lamp |
+| art/objects/lamp-on.png | room.lampOn | Lit lamp with matching edges |
+| art/objects/blackberry.png | room.objects.brick | Phone |
+| art/objects/console.png | room.objects.console | Console |
+| art/objects/cards.png | room.objects.matching | Deck in the room |
+| art/objects/yarn.png | room.objects.crochet | Yarn |
+| art/cards/flower.png, tea.png, yarn.png | artwork.cards → flower, tea, yarn → image | One picture per pair |
+| art/coloring/ | Reserved for future pages | See CUSTOMIZATION.md |
+| audio/room.mp3 | App.tsx → useAudioPlayer | Replace the included 24-second instrumental with a loopable MP3 |
 
-Use PNG files, with these exact lowercase filenames:
-
-```text
-assets/art/
-  room/room-background.png
-  objects/yarn-basket.png
-  objects/notebook.png
-  cards/flower.png
-  cards/tea.png
-  cards/yarn.png
-```
-
-- **Room:** start with a 1200 × 1600 canvas (3:4). Export the wall, floor, and decorations as one background; leave the interactive yarn basket and notebook out of it. The room container uses the same aspect ratio. No transparent background is necessary for this image.
-- **Objects:** export each object separately as a transparent PNG, tightly cropped around the drawing. Transparent padding still belongs to the image rectangle and therefore the touch target, so trim excessive padding. Do not export a full-room-sized object layer.
-- **Cards:** export one image for each pair, ideally on equally sized canvases. Both flower cards use `flower.png`; both tea cards use `tea.png`; both yarn cards use `yarn.png`. Transparent PNGs are supported here too.
-
-You can add one image at a time. Missing images remain placeholders.
-
-## 2. Connect the files
-
-In `src/config/artwork.ts`, replace the relevant `image: null` values. For example, after you have added all six files:
-
-```tsx
-roomBackground: {
-  image: require('../../assets/art/room/room-background.png'),
-  emoji: '🪴',
-  label: 'Room background',
-},
-yarnBasket: {
-  image: require('../../assets/art/objects/yarn-basket.png'),
-  emoji: '🧶',
-  label: 'Yarn basket',
-},
-notebook: {
-  image: require('../../assets/art/objects/notebook.png'),
-  emoji: '📓',
-  label: 'Desk / notebook',
-},
-cards: {
-  flower: {
-    image: require('../../assets/art/cards/flower.png'),
-    emoji: '🌼', label: 'Flower',
-  },
-  tea: {
-    image: require('../../assets/art/cards/tea.png'),
-    emoji: '🍵', label: 'Tea',
-  },
-  yarn: {
-    image: require('../../assets/art/cards/yarn.png'),
-    emoji: '🧶', label: 'Yarn',
-  },
-},
-```
-
-These entries replace the matching entries **inside** the existing `artwork` object; do not paste a second object. The configuration also contains commented examples beside the placeholder entries.
-
-Metro needs literal, static paths such as `require('../../assets/art/cards/tea.png')` at build time. Do not use `require(variable)` or construct paths with strings. Only uncomment a `require` after the file exists; an absent file will stop bundling even if its screen has not been opened. Filename case matters. Set `image` back to `null` to restore a placeholder.
-
-## 3. Place the objects
-
-Edit only `src/config/roomLayout.ts`:
+For example, change just the relevant lines in their existing objects.
 
 ```ts
-export const roomLayout = {
-  aspectRatio: 3 / 4,
-  yarnBasket: { left: 0.08, top: 0.57, width: 0.35, height: 0.25 },
-  notebook: { left: 0.55, top: 0.37, width: 0.36, height: 0.25 },
-};
+night: require('../../assets/art/room/night.jpg'),
+// Inside room.objects
+brick: require('../../assets/art/objects/blackberry.png'),
+// Inside artwork.cards
+flower: {image: require('../../assets/art/cards/flower.png'), emoji: '🌼', label: 'Flower'},
 ```
 
-`left: 0.08` means 8% across the room; `top: 0.57` means 57% down. Width and height are also fractions of the room. Increase them to enlarge the object and its tappable rectangle together. Keep `left + width` and `top + height` at or below 1. Avoid overlapping rectangles and keep each target at least 44 points wide and high on your smallest phone.
+Use the same 440 × 956 frame for all backgrounds, ideally exported at 2× or 3×. Keep the top and bottom clear for controls. Leave interactive objects out of the painted background when supplying separate sprites. The prototype lamp is already painted into the scene. Use transparent PNGs around 156 × 156 for objects and 384 × 384 for cards. Keep filenames and capitalization exact. Update accessible labels if the subject changes.
 
-The background and overlays share one fixed-ratio room container. That container grows or shrinks with screen width. The `RoomObject` Pressable occupies the same rectangle as its artwork, so the touch area follows the image on different phones. Images use `contain` to preserve their proportions; if the bounding box ratio differs from the PNG's ratio, it leaves empty space around the image. Match those ratios for a tighter fit.
+In **src/config/roomLayout.ts**, each entry lists center X, center Y, fallback icon and name. Divide a Figma center coordinate by its frame dimension and multiply by 100. For example, the lamp is at roughly (317,306) or [72,32]. The scene fits inside the screen without cropping. The 52-point touch area moves with the image. Keep targets apart and run npm test after moving them.
 
-If your background is a different ratio, change `aspectRatio` to its **pixel width / pixel height**, then adjust the object rectangles. Use a consistent background ratio rather than cropping differently on each phone.
-
-## 4. Verify
-
-Save the configuration while Metro is running. If a new file does not appear, restart with `npx expo start --clear`.
-
-```sh
-npm run typecheck
-npm run bundle:ios
-```
-
-Then check the art and taps on a small and large iPhone or simulator. Labels in the configuration remain useful for VoiceOver even when the placeholder text disappears. Emoji and the room's geometric decoration are temporary visual placeholders, not final illustrations. The menu house is also a placeholder and is controlled by `artwork.menu`.
+Without preview art the welcome screen follows room time. Without night art the app tints day.jpg. The lamp can use the same base image for both states because the glow is drawn separately. Run npm run bundle:ios to catch misspelled paths.

@@ -3,7 +3,11 @@
   "version": "1.0.0",
   "main": "index.ts",
   "dependencies": {
+    "@expo-google-fonts/irish-grover": "^0.4.0",
     "expo": "~57.0.27",
+    "expo-asset": "~57.0.22",
+    "expo-audio": "~57.0.5",
+    "expo-font": "~57.0.4",
     "expo-status-bar": "~57.0.1",
     "react": "19.2.3",
     "react-native": "0.86.3",

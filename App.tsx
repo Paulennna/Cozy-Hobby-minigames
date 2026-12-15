@@ -1,31 +1,50 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { StatusBar } from 'expo-status-bar';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
-import { MainMenuScreen } from './src/screens/MainMenuScreen';
+import { useAudioPlayer } from 'expo-audio';
+import {
+  IrishGrover_400Regular,
+  useFonts,
+} from '@expo-google-fonts/irish-grover';
 import { RoomScreen } from './src/screens/RoomScreen';
-import { CrochetScreen } from './src/screens/CrochetScreen';
 import { MatchingScreen } from './src/screens/MatchingScreen';
-
-type ScreenName = 'menu' | 'room' | 'crochet' | 'matching';
-
-// Four screens need only one navigation state, rather than a routing dependency.
+import { CrochetScreen } from './src/screens/CrochetScreen';
+import { Sudoku } from './src/screens/Sudoku';
+import { Arcade } from './src/screens/Arcade';
+import type { Item } from './src/config/roomLayout';
 export default function App() {
-  // screen tracks which screen is visible. Progress stays local to each mini-game.
-  const [screen, setScreen] = useState<ScreenName>('menu');
-
-  // Returning to the room unmounts the game, clearing state and timer effects.
-  function returnToRoom() {
-    setScreen('room');
-  }
-
+  const [game, open] = useState<Item | null>(null);
+  const [music, toggle] = useState(true);
+  const [volume, setVolume] = useState(4);
+  const [loaded] = useFonts({ IrishGrover_400Regular });
+  const player = useAudioPlayer(require('./assets/audio/room.mp3'));
+  useEffect(() => {
+    player.volume = volume / 10;
+  }, [player, volume]);
+  useEffect(() => {
+    player.loop = true;
+    if (music) player.play();
+    else player.pause();
+  }, [music, player]);
+  const back = () => open(null);
   return (
     <SafeAreaProvider>
       <StatusBar style="dark" />
-      {screen === 'menu' && <MainMenuScreen onPlay={returnToRoom} />}
-      {screen === 'room' && <RoomScreen onCrochet={() => setScreen('crochet')}
-        onMatching={() => setScreen('matching')} />}
-      {screen === 'crochet' && <CrochetScreen onBack={returnToRoom} />}
-      {screen === 'matching' && <MatchingScreen onBack={returnToRoom} />}
+      <RoomScreen
+        hidden={!!game}
+        open={open}
+        loaded={loaded}
+        music={music}
+        toggle={toggle}
+        volume={volume}
+        setVolume={setVolume}
+      />
+      {game === 'matching' && <MatchingScreen onBack={back} />}
+      {game === 'crochet' && <CrochetScreen onBack={back} />}
+      {game === 'sudoku' && <Sudoku onBack={back} />}
+      {(game === 'brick' || game === 'console') && (
+        <Arcade mode={game} onBack={back} />
+      )}
     </SafeAreaProvider>
   );
 }

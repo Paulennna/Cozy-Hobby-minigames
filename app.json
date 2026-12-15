@@ -8,6 +8,18 @@
     "ios": {
       "supportsTablet": false,
       "bundleIdentifier": "com.cozyroom.prototype"
-    }
+    },
+    "plugins": [
+      [
+        "expo-audio",
+        {
+          "microphonePermission": false,
+          "recordAudioAndroid": false,
+          "enableBackgroundPlayback": false
+        }
+      ],
+      "expo-font",
+      "expo-asset"
+    ]
   }
 }
