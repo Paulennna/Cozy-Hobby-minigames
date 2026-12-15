@@ -1,4 +1,3 @@
-/// <reference types="expo/types/metro-require" />
 import type { ImageSourcePropType } from 'react-native';
 import type { Item } from './roomLayout';
 import type { CardPair } from './cardPairs';
@@ -30,21 +29,21 @@ export const room: {
     crochet: null,
   },
 };
-// Metro includes supported files in this folder even when only some art is ready.
-const images = require.context(
-  '../../assets/art/cards',
-  false,
-  /\.(png|jpe?g|webp)$/i,
-);
-function card(
-  id: CardPair | 'back',
-  emoji: string,
-  label: string,
-): ArtworkItem {
-  const path = images
-    .keys()
-    .find((key) => key.slice(2, key.lastIndexOf('.')).toLowerCase() === id);
-  return { image: path ? images(path) : null, emoji, label };
+const cardImages: Record<CardPair | 'back', ImageSourcePropType> = {
+  back: require('../../assets/art/cards/backofcard.png'),
+  lighthouse: require('../../assets/art/cards/card1.png'),
+  apple: require('../../assets/art/cards/card2.png'),
+  lemonade: require('../../assets/art/cards/card3.png'),
+  cookies: require('../../assets/art/cards/card4.png'),
+  controller: require('../../assets/art/cards/card5.png'),
+  berries: require('../../assets/art/cards/card6.png'),
+  pie: require('../../assets/art/cards/card7.png'),
+  jam: require('../../assets/art/cards/card.8.png'),
+  yarn: require('../../assets/art/cards/card.9.png'),
+  croissant: require('../../assets/art/cards/card.10.png'),
+};
+function card(id: CardPair | 'back', emoji: string, label: string): ArtworkItem {
+  return { image: cardImages[id], emoji, label };
 }
 export const artwork = {
   back: card('back', '✿', 'Cozy'),

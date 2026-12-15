@@ -15,7 +15,7 @@ Start at the project root. Drop the files below into assets, then open **src/con
 | art/objects/console.png | room.objects.console | Console |
 | art/objects/cards.png | room.objects.matching | Deck in the room |
 | art/objects/yarn.png | room.objects.crochet | Yarn |
-| art/cards/ | Automatically loaded by filename | Ten faces and one shared back |
+| art/cards/ | cardImages in src/config/artwork.ts | Ten faces and one shared back |
 | art/coloring/ | Reserved for future pages | See CUSTOMIZATION.md |
 | audio/room.mp3 | App.tsx → useAudioPlayer | Replace the included 24-second instrumental with a loopable MP3 |
 
@@ -35,10 +35,18 @@ Without preview art the welcome screen follows room time. Without night art the 
 
 ## Matching cards
 
-Drop artwork into assets/art/cards/ using these base names with a PNG, JPG, JPEG or WebP extension. Use one file per name. Metro loads these automatically without editing artwork.ts.
+Keep the exact filename to replace a PNG. For a different filename update cardImages in src/config/artwork.ts. Each face appears twice in the deck. The originals are 2304 × 3072 with a 3:4 portrait ratio.
 
-- back (shared yellow pattern)
-- lighthouse, apple, lemonade, cookies, controller
-- berries, pie, jam, yarn, croissant
-
-Each face appears twice. Include the illustrated border in each file. The game fits the entire card without cropping and uses an icon for missing art. Restart Metro if the new files do not appear.
+| File in assets/art/cards/ | Illustration |
+|---|---|
+| backofcard.png | Shared patterned back |
+| card1.png | Lighthouse |
+| card2.png | Apple |
+| card3.png | Lemonade |
+| card4.png | Star cookies |
+| card5.png | Controller |
+| card6.png | Berries |
+| card7.png | Heart pie |
+| card.8.png | Strawberry jam |
+| card.9.png | Yarn |
+| card.10.png | Croissant |
