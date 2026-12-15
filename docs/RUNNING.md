@@ -13,10 +13,14 @@ Expo generates ios/ on first build, installs pods, compiles the app and starts M
 
 For later TypeScript edits keep Metro running. If stopped, use `npx expo start` and open the installed Cozy Room app in Simulator. For stale images try `npx expo start --clear`. Rebuild after changing native modules. If you see “Unknown command expo” check that you typed npx. Keep expo-asset on SDK 57 for expo-audio compatibility. Avoid forced npm upgrades.
 
-## Keeping work on your Mac
+## Updating an existing iOS build
 
-This version starts from Paulennna/Cozy-Hobby-minigames main at e3aa366. Your Xcode screenshot showed ./plugins/withIosSceneLifecycle. That file and its app.json entry were absent from this GitHub revision. Keep your existing folder intact. Try the new folder separately first.
+If UIKit reports that UIScene is required, stop Metro with Control+C and close the project in Xcode. In the Git clone on the cozy-interactive-room branch, run the following. Back up any hand-edited native files first since prebuild can regenerate ios/.
 
-To merge, commit or back up local work first. Compare App.tsx, src, tests, assets, docs, figma, package.json, package-lock.json and app.json. Bring over the dependency files together if you haven't made separate dependency changes. Keep your own plugins directory and the scene lifecycle entry in the same expo.plugins array as the supplied audio, font and asset entries. Only reference a plugin if its file exists. Preserve your signing and bundle ID settings. Retire the old MainMenuScreen and RoomObject files when replacing src, since RoomScreen now handles both. Run npm ci again.
+```sh
+git pull --ff-only
+npx expo prebuild --platform ios
+npx expo run:ios
+```
 
-If ios/ already exists, back up native changes and review the changes produced by `npx expo prebuild --platform ios` before building again. Avoid --clean when keeping manual native work.
+The local plugin in plugins/withIosSceneLifecycle.js registers Expo's scene delegate and lets it start React when the window connects. Keep the plugin entry in app.json. A JavaScript reload alone cannot change the installed app's native lifecycle.

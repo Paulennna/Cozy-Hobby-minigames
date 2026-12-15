@@ -10,6 +10,7 @@
       "bundleIdentifier": "com.cozyroom.prototype"
     },
     "plugins": [
+      "./plugins/withIosSceneLifecycle",
       [
         "expo-audio",
         {

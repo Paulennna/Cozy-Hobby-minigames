@@ -7,7 +7,7 @@ npm ci
 npx expo run:ios
 ```
 
-Use **npx** for the second command. [Xcode setup and merging a local copy](docs/RUNNING.md) covers rebuilding and the optional scene lifecycle plugin.
+Use **npx** for the second command. [Xcode setup and merging a local copy](docs/RUNNING.md) covers rebuilding and the scene lifecycle plugin.
 
 ## What changed since the room prototype
 
