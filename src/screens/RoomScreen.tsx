@@ -55,7 +55,7 @@ export function RoomScreen({
   const scene = (menu && room.preview) || (night && room.night) || room.day;
   return (
     <View
-      style={{ flex: 1, backgroundColor: night ? '#30293e' : '#f5ead6' }}
+      style={{ flex: 1, backgroundColor: night && room.night ? '#30293e' : '#f5ead6' }}
       onLayout={(e) => measure(e.nativeEvent.layout)}
     >
       <View
@@ -68,14 +68,6 @@ export function RoomScreen({
         }}
       >
         <Image source={scene} style={{ width: '100%', height: '100%' }} />
-        {night && scene === room.day && (
-          <View
-            style={[
-              StyleSheet.absoluteFill,
-              { backgroundColor: lit ? '#27205166' : '#20174499' },
-            ]}
-          />
-        )}
         {lit &&
           !menu &&
           [124, 86].map((size) => (

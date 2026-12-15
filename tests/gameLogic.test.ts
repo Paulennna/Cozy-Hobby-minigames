@@ -1,3 +1,4 @@
+import { cardPairs } from '../src/config/cardPairs';
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { advanceCrochet, highlightedStitch } from '../src/games/crochetLogic';
@@ -62,11 +63,11 @@ test('crochet completes exactly ten stitches and replays from zero', () => {
   });
 });
 
-test('shuffle preserves six unique cards and three pairs', () => {
+test('shuffle preserves 20 unique cards and ten pairs', () => {
   for (let seed = 0; seed < 20; seed += 1) {
     const shuffled = createDeck(() => seed / 20);
-    assert.equal(new Set(shuffled.map((card) => card.id)).size, 6);
-    for (const pair of ['flower', 'tea', 'yarn']) {
+    assert.equal(new Set(shuffled.map((card) => card.id)).size, 20);
+    for (const pair of cardPairs) {
       assert.equal(shuffled.filter((card) => card.pair === pair).length, 2);
     }
   }
@@ -102,10 +103,10 @@ test('matches stay visible through later mismatches', () => {
   assert.deepEqual(hidden.matchedIds, [0, 1]);
 });
 
-test('all three pairs complete the game', () => {
+test('all ten pairs complete the game', () => {
   let state = newMatchingState(deck);
-  for (const id of [0, 1, 2, 3, 4, 5]) state = reveal(state, id);
-  assert.equal(state.matchedIds.length, 6);
+  for (let id = 0; id < deck.length; id++) state = reveal(state, id);
+  assert.equal(state.matchedIds.length, 20);
   assert.deepEqual(state.revealedIds, []);
 });
 

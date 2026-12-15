@@ -14,7 +14,7 @@ The automated test fills only cells with exactly one legal digit. Reaching a ful
 
 src/games/arcade.ts advances a 300-unit board at 120 steps per simulated second. Arcade.tsx scales touch coordinates to that board, caps long frame gaps and pauses on backgrounding. Drag anywhere across the board. In Brick Break, paddle impact position steers the rebound. Clear all 24 bricks. In Star Catch, catch 10 stars as their speed increases. Three misses end either game. Replay resets the round.
 
-Matching shuffles three pairs, keeps matches and hides mismatches after 900 ms. A round identifier protects replays from old timers. Change the delay and crochet goals in src/config/gameSettings.ts.
+Matching shuffles ten pairs, keeps matches and hides mismatches after 900 ms. A round identifier protects replays from old timers. Change the delay and crochet goals in src/config/gameSettings.ts.
 
 ## Coloring next
 

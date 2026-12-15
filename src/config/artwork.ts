@@ -1,6 +1,7 @@
+/// <reference types="expo/types/metro-require" />
 import type { ImageSourcePropType } from 'react-native';
 import type { Item } from './roomLayout';
-export type CardPair = 'flower' | 'tea' | 'yarn';
+import type { CardPair } from './cardPairs';
 export type ArtworkItem = {
   image: ImageSourcePropType | null;
   emoji: string;
@@ -29,10 +30,34 @@ export const room: {
     crochet: null,
   },
 };
-export const artwork: { cards: Record<CardPair, ArtworkItem> } = {
+// Metro includes supported files in this folder even when only some art is ready.
+const images = require.context(
+  '../../assets/art/cards',
+  false,
+  /\.(png|jpe?g|webp)$/i,
+);
+function card(
+  id: CardPair | 'back',
+  emoji: string,
+  label: string,
+): ArtworkItem {
+  const path = images
+    .keys()
+    .find((key) => key.slice(2, key.lastIndexOf('.')).toLowerCase() === id);
+  return { image: path ? images(path) : null, emoji, label };
+}
+export const artwork = {
+  back: card('back', '✿', 'Cozy'),
   cards: {
-    flower: { image: null, emoji: '🌼', label: 'Flower' },
-    tea: { image: null, emoji: '🍵', label: 'Tea' },
-    yarn: { image: null, emoji: '🧶', label: 'Yarn' },
-  },
+    lighthouse: card('lighthouse', '🌅', 'Lighthouse'),
+    apple: card('apple', '🍎', 'Apple'),
+    lemonade: card('lemonade', '🍋', 'Lemonade'),
+    cookies: card('cookies', '⭐', 'Star cookies'),
+    controller: card('controller', '🎮', 'Controller'),
+    berries: card('berries', '🍓', 'Berries'),
+    pie: card('pie', '🥧', 'Heart pie'),
+    jam: card('jam', '🫙', 'Strawberry jam'),
+    yarn: card('yarn', '🧶', 'Yarn'),
+    croissant: card('croissant', '🥐', 'Croissant'),
+  } satisfies Record<CardPair, ArtworkItem>,
 };

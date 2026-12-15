@@ -1,4 +1,4 @@
-import type { CardPair } from '../config/artwork';
+import { cardPairs, type CardPair } from '../config/cardPairs';
 
 export type Card = { id: number; pair: CardPair };
 export type MatchingState = {
@@ -14,8 +14,7 @@ export type MatchingAction =
 
 // Fisher–Yates swaps each card with a random earlier card without mutating input.
 export function createDeck(random: () => number = Math.random): Card[] {
-  const pairs: CardPair[] = ['flower', 'tea', 'yarn'];
-  const cards = pairs.flatMap((pair, pairIndex) => [
+  const cards = cardPairs.flatMap((pair, pairIndex) => [
     { id: pairIndex * 2, pair }, { id: pairIndex * 2 + 1, pair },
   ]);
   for (let index = cards.length - 1; index > 0; index -= 1) {
