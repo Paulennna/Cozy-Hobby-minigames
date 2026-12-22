@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 import {
   View,
   Image,
@@ -6,15 +6,15 @@ import {
   Pressable,
   Modal,
   Switch,
-  AppState,
   StyleSheet,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { colors, common } from '../config/theme';
 import { room } from '../config/artwork';
-import { Item, spots, isNight } from '../config/roomLayout';
+import { Item, spots } from '../config/roomLayout';
 import { CozyButton } from '../components/CozyButton';
 type Props = {
+  night: boolean;
   hidden: boolean;
   open: (item: Item) => void;
   loaded: boolean;
@@ -24,8 +24,8 @@ type Props = {
   setVolume: (n: number) => void;
 };
 const percent = (value: number): `${number}%` => `${value}%`;
-const nightNow = () => isNight(new Date().getHours());
 export function RoomScreen({
+  night,
   hidden,
   open,
   loaded,
@@ -34,21 +34,11 @@ export function RoomScreen({
   volume,
   setVolume,
 }: Props) {
-  const [night, setNight] = useState(nightNow);
   const [selected, select] = useState<Item | null>(null);
   const [menu, home] = useState(true);
   const [settings, show] = useState(false);
   const [lit, light] = useState(false);
   const [bounds, measure] = useState({ width: 0, height: 0 });
-  useEffect(() => {
-    const refresh = () => setNight(nightNow());
-    const timer = setInterval(refresh, 30000);
-    const sub = AppState.addEventListener('change', refresh);
-    return () => {
-      clearInterval(timer);
-      sub.remove();
-    };
-  }, []);
   if (hidden) return null;
   const width = Math.min(bounds.width, (bounds.height * 440) / 956);
   const fontFamily = loaded ? 'IrishGrover_400Regular' : undefined;

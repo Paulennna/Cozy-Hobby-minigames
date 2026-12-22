@@ -11,8 +11,21 @@ import { MatchingScreen } from './src/screens/MatchingScreen';
 import { CrochetScreen } from './src/screens/CrochetScreen';
 import { Sudoku } from './src/screens/Sudoku';
 import { Arcade } from './src/screens/Arcade';
-import type { Item } from './src/config/roomLayout';
+import { AppState } from 'react-native';
+import { isNight, type Item } from './src/config/roomLayout';
+const nightNow = () => isNight(new Date().getHours());
 export default function App() {
+  const [night, setNight] = useState(nightNow);
+  useEffect(() => {
+    const refresh = () => setNight(nightNow());
+    const timer = setInterval(refresh, 30000);
+    const sub = AppState.addEventListener('change', refresh);
+    return () => {
+      clearInterval(timer);
+      sub.remove();
+    };
+  }, []);
+
   const [game, open] = useState<Item | null>(null);
   const [music, toggle] = useState(true);
   const [volume, setVolume] = useState(4);
@@ -31,6 +44,7 @@ export default function App() {
     <SafeAreaProvider>
       <StatusBar style="dark" />
       <RoomScreen
+        night={night}
         hidden={!!game}
         open={open}
         loaded={loaded}
@@ -43,7 +57,7 @@ export default function App() {
       {game === 'crochet' && <CrochetScreen onBack={back} />}
       {game === 'sudoku' && <Sudoku onBack={back} />}
       {(game === 'brick' || game === 'console') && (
-        <Arcade mode={game} onBack={back} />
+        <Arcade night={night} mode={game} onBack={back} />
       )}
     </SafeAreaProvider>
   );

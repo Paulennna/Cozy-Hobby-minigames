@@ -1,10 +1,19 @@
 import { useEffect, useRef, useState } from 'react';
-import { View, Text, AppState, useWindowDimensions } from 'react-native';
+import { View, Image, StyleSheet, Text, AppState, useWindowDimensions } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { CozyButton } from '../components/CozyButton';
 import { common, colors } from '../config/theme';
 import { Mode, fresh, step, finished, clamp } from '../games/arcade';
-export function Arcade({ mode, onBack }: { mode: Mode; onBack: () => void }) {
+const art = {
+  day: require('../../assets/art/brick/day.jpg'),
+  night: require('../../assets/art/brick/night.jpg'),
+  brick: require('../../assets/art/brick/brick.png'),
+  ball: require('../../assets/art/brick/ball.png'),
+  bar: require('../../assets/art/brick/bar.png'),
+};
+
+type Props = { mode: Mode; night: boolean; onBack: () => void };
+export function Arcade({ mode, night, onBack }: Props) {
   const { width, height } = useWindowDimensions();
   const size = Math.min(width - 36, height * 0.49, 440);
   const scale = size / 300;
@@ -81,8 +90,17 @@ export function Arcade({ mode, onBack }: { mode: Mode; onBack: () => void }) {
         onResponderMove={(e) => drag(e.nativeEvent.locationX)}
       >
         <View pointerEvents="none" style={{ flex: 1 }}>
+          {brick && (
+            <Image
+              source={night ? art.night : art.day}
+              resizeMode="cover"
+              style={[StyleSheet.absoluteFill, { width: size, height: size }]}
+            />
+          )}
           {state.left.map((b) => (
-            <View
+            <Image
+              source={art.brick}
+              resizeMode="stretch"
               key={b.id}
               style={{
                 position: 'absolute',
@@ -90,25 +108,21 @@ export function Arcade({ mode, onBack }: { mode: Mode; onBack: () => void }) {
                 top: b.y * scale,
                 width: 43 * scale,
                 height: 14 * scale,
-                borderRadius: 4,
-                backgroundColor: [
-                  colors.rose,
-                  colors.peach,
-                  colors.highlight,
-                  colors.sage,
-                ][Math.floor(b.id / 6)],
               }}
             />
           ))}
           {brick ? (
-            <View
+            <Image
+              source={art.ball}
               style={{
                 position: 'absolute',
                 left: (state.x - 6) * scale,
                 top: (state.y - 6) * scale,
                 width: 12 * scale,
                 height: 12 * scale,
-                borderRadius: 20,
+                borderRadius: 6 * scale,
+                borderWidth: 1,
+                borderColor: '#442047',
                 backgroundColor: 'white',
               }}
             />
@@ -132,10 +146,18 @@ export function Arcade({ mode, onBack }: { mode: Mode; onBack: () => void }) {
               left: (pad - 33) * scale,
               width: 66 * scale,
               height: 9 * scale,
-              backgroundColor: colors.sage,
+              backgroundColor: brick ? undefined : colors.sage,
               borderRadius: 12,
             }}
-          />
+          >
+            {brick && (
+              <Image
+                source={art.bar}
+                resizeMode="stretch"
+                style={{ width: '100%', height: '100%' }}
+              />
+            )}
+          </View>
         </View>
       </View>
       <View style={{ flexDirection: 'row', gap: 10 }}>
