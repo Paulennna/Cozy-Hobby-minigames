@@ -27,6 +27,8 @@ export default function App() {
   }, []);
 
   const [game, open] = useState<Item | null>(null);
+  const [stars, setStars] = useState(0);
+  const awardStar = () => setStars(count => count + 1);
   const [music, toggle] = useState(true);
   const [volume, setVolume] = useState(4);
   const [loaded] = useFonts({ IrishGrover_400Regular });
@@ -45,6 +47,7 @@ export default function App() {
       <StatusBar style="dark" />
       <RoomScreen
         night={night}
+        stars={stars}
         hidden={!!game}
         open={open}
         loaded={loaded}
@@ -53,11 +56,11 @@ export default function App() {
         volume={volume}
         setVolume={setVolume}
       />
-      {game === 'matching' && <MatchingScreen onBack={back} />}
-      {game === 'crochet' && <CrochetScreen onBack={back} />}
-      {game === 'sudoku' && <Sudoku onBack={back} />}
+      {game === 'matching' && <MatchingScreen onWin={awardStar} onBack={back} />}
+      {game === 'crochet' && <CrochetScreen onWin={awardStar} onBack={back} />}
+      {game === 'sudoku' && <Sudoku onWin={awardStar} onBack={back} />}
       {(game === 'brick' || game === 'console') && (
-        <Arcade night={night} mode={game} onBack={back} />
+        <Arcade night={night} mode={game} onWin={awardStar} onBack={back} />
       )}
     </SafeAreaProvider>
   );

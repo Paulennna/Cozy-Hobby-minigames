@@ -7,6 +7,12 @@ export type ArtworkItem = {
   label: string;
 };
 type Source = ImageSourcePropType | null;
+export const menuArt: Record<'start' | 'choose' | 'settings' | 'back', Source> = {
+  start: require('../../assets/art/menu/start.png'),
+  choose: require('../../assets/art/menu/choose.png'),
+  settings: require('../../assets/art/menu/settings.png'),
+  back: require('../../assets/art/menu/back.png'),
+};
 // Add files first. Replace null with a literal require, as shown for day.
 export const room: {
   day: ImageSourcePropType;
@@ -15,7 +21,7 @@ export const room: {
   lampOn: Source;
   objects: Record<Item, Source>;
 } = {
-  day: require('../../assets/art/room/day.jpg'),
+  day: require('../../assets/art/room/draft.jpg'),
   night: null,
   preview: null,
   lampOn: null,

@@ -10,10 +10,11 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { colors, common } from '../config/theme';
-import { room } from '../config/artwork';
-import { Item, spots } from '../config/roomLayout';
+import { menuArt, room } from '../config/artwork';
+import { Item, spots, roomAspect } from '../config/roomLayout';
 import { CozyButton } from '../components/CozyButton';
 type Props = {
+  stars: number;
   night: boolean;
   hidden: boolean;
   open: (item: Item) => void;
@@ -26,6 +27,7 @@ type Props = {
 const percent = (value: number): `${number}%` => `${value}%`;
 export function RoomScreen({
   night,
+  stars,
   hidden,
   open,
   loaded,
@@ -40,24 +42,24 @@ export function RoomScreen({
   const [lit, light] = useState(false);
   const [bounds, measure] = useState({ width: 0, height: 0 });
   if (hidden) return null;
-  const width = Math.min(bounds.width, (bounds.height * 440) / 956);
+  const width = Math.min(bounds.width, bounds.height * roomAspect);
   const fontFamily = loaded ? 'IrishGrover_400Regular' : undefined;
   const scene = (menu && room.preview) || (night && room.night) || room.day;
   return (
     <View
-      style={{ flex: 1, backgroundColor: night && room.night ? '#30293e' : '#f5ead6' }}
+      style={{ flex: 1, backgroundColor: '#fff' }}
       onLayout={(e) => measure(e.nativeEvent.layout)}
     >
       <View
         style={{
           position: 'absolute',
           width,
-          height: (width * 956) / 440,
+          height: width / roomAspect,
           alignSelf: 'center',
-          top: (bounds.height - (width * 956) / 440) / 2,
+          top: (bounds.height - width / roomAspect) / 2,
         }}
       >
-        <Image source={scene} style={{ width: '100%', height: '100%' }} />
+        <Image source={scene} resizeMode="contain" style={{ width: '100%', height: '100%' }} />
         {lit &&
           !menu &&
           [124, 86].map((size) => (
@@ -93,7 +95,6 @@ export function RoomScreen({
                 onPress={() => {
                   select(id);
                   if (id === 'lamp') light(!lit);
-                  else if (id === selected && id !== 'coloring') open(id);
                 }}
                 style={({ pressed }) => ({
                   position: 'absolute',
@@ -163,14 +164,15 @@ export function RoomScreen({
               }}
             />
           )}
-          <CozyButton secondary label="⚙ Settings" onPress={() => show(true)} />
+          <Text style={[common.message, { color: colors.ink }]}>⭐ {stars}</Text>
+          <CozyButton icon image={menuArt.settings} label="Settings" onPress={() => show(true)} />
         </View>
         {menu && (
-          <View style={[styles.paper, { alignSelf: 'center', padding: 20 }]}>
+          <View style={[styles.paper, { alignSelf: 'center', position: 'absolute', top: '11%', padding: 8 }]}>
             <Text
               style={[
                 common.title,
-                { fontFamily, fontWeight: 'normal', fontSize: 46 },
+                { fontFamily, fontWeight: 'normal', fontSize: 36 },
               ]}
             >
               Cozy Games
@@ -181,8 +183,8 @@ export function RoomScreen({
           </View>
         )}
         {menu ? (
-          <View style={{ width: 194, alignSelf: 'center', marginBottom: 36 }}>
-            <CozyButton label="Start   ▶" onPress={() => home(false)} />
+          <View style={{ width: 194, alignSelf: 'center', marginBottom: 0 }}>
+            <CozyButton image={menuArt.start} label="Start" onPress={() => home(false)} />
           </View>
         ) : (
           <View style={[styles.paper, styles.row]}>
@@ -206,7 +208,9 @@ export function RoomScreen({
               </Text>
             </View>
             {selected && selected !== 'lamp' && selected !== 'coloring' && (
-              <CozyButton label="Play" onPress={() => open(selected)} />
+              <View style={{ width: '52%', maxWidth: 220 }}>
+                <CozyButton image={menuArt.choose} label="Choose a game" onPress={() => open(selected)} />
+              </View>
             )}
           </View>
         )}
@@ -246,7 +250,7 @@ export function RoomScreen({
                 onPress={() => setVolume(Math.min(10, volume + 1))}
               />
             </View>
-            <CozyButton label="Done" onPress={() => show(false)} />
+            <CozyButton image={menuArt.back} label="Back to game" onPress={() => show(false)} />
           </View>
         </View>
       </Modal>

@@ -1,3 +1,4 @@
+import { useWinStar } from '../games/useWinStar';
 import { useEffect, useRef, useState } from 'react';
 import { View, Image, StyleSheet, Text, AppState, useWindowDimensions } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -12,8 +13,8 @@ const art = {
   bar: require('../../assets/art/brick/bar.png'),
 };
 
-type Props = { mode: Mode; night: boolean; onBack: () => void };
-export function Arcade({ mode, night, onBack }: Props) {
+type Props = { mode: Mode; night: boolean; onWin: () => void; onBack: () => void };
+export function Arcade({ mode, night, onWin, onBack }: Props) {
   const { width, height } = useWindowDimensions();
   const size = Math.min(width - 36, height * 0.49, 440);
   const scale = size / 300;
@@ -23,6 +24,7 @@ export function Arcade({ mode, night, onBack }: Props) {
   const position = useRef(150);
   const brick = mode === 'brick';
   const over = finished(state, mode);
+  useWinStar(over && state.lives > 0, onWin);
   function drag(x: number) {
     position.current = clamp(x / scale);
     move(position.current);
@@ -70,7 +72,7 @@ export function Arcade({ mode, night, onBack }: Props) {
       <Text style={common.subtitle}>
         {over
           ? state.lives
-            ? 'You did it!'
+            ? 'You did it! +1 ⭐'
             : 'Round over'
           : brick
             ? 'Drag to bounce the ball.'

@@ -1,14 +1,16 @@
+import { useWinStar } from '../games/useWinStar';
 import { useState } from 'react';
 import { View, Text, Pressable } from 'react-native';
 import { Screen } from '../components/Screen';
 import { CozyButton } from '../components/CozyButton';
 import { colors, common } from '../config/theme';
 import { puzzle, peers, conflict, solved } from '../games/sudoku';
-export function Sudoku({ onBack }: { onBack: () => void }) {
+export function Sudoku({ onWin, onBack }: { onWin: () => void; onBack: () => void }) {
   const [initial, setInitial] = useState(puzzle);
   const [board, setBoard] = useState(initial);
   const [selected, select] = useState(initial.indexOf(0));
   const won = solved(board);
+  useWinStar(won, onWin);
   function enter(value: number) {
     if (!won && !initial[selected])
       setBoard(board.map((n, i) => (selected === i ? value : n)));
@@ -73,7 +75,7 @@ export function Sudoku({ onBack }: { onBack: () => void }) {
       </View>
       <Text style={common.subtitle}>
         {won
-          ? 'Beautifully solved!'
+          ? 'Puzzle solved! +1 ⭐'
           : board.some((_, i) => conflict(board, i))
             ? 'Check the red duplicates.'
             : board.filter((n) => !n).length + ' squares left'}

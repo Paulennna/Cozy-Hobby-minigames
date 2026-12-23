@@ -1,3 +1,4 @@
+import { useWinStar } from '../games/useWinStar';
 import { useEffect, useReducer } from 'react';
 import {
   Pressable,
@@ -19,9 +20,9 @@ import {
   newMatchingState,
 } from '../games/matchingLogic';
 
-type Props = { onBack: () => void };
+type Props = { onWin: () => void; onBack: () => void };
 
-export function MatchingScreen({ onBack }: Props) {
+export function MatchingScreen({ onWin, onBack }: Props) {
   // State holds the deck, temporarily revealed cards, permanent matches, and round ID.
   // The initializer shuffles once when this screen mounts, rather than on every render.
   const [state, dispatch] = useReducer(matchingReducer, undefined, () =>
@@ -35,6 +36,7 @@ export function MatchingScreen({ onBack }: Props) {
     (height - insets.top - insets.bottom - 230) * 0.63,
   );
   const isComplete = state.matchedIds.length === state.cards.length;
+  useWinStar(isComplete, onWin);
   const isWaiting = state.revealedIds.length === 2;
 
   // Start a timer only for two unmatched cards; matched cards never enter this state.
@@ -89,7 +91,7 @@ export function MatchingScreen({ onBack }: Props) {
       </View>
       <Text style={common.message} accessibilityLiveRegion="polite">
         {isComplete
-          ? 'All together! You found every pair. 🌼'
+          ? 'Every pair found! +1 ⭐'
           : isWaiting
             ? 'Take a little peek…'
             : 'Choose two cards.'}

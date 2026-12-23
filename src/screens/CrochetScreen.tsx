@@ -1,3 +1,4 @@
+import { useWinStar } from '../games/useWinStar';
 import { useReducer } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { Screen } from '../components/Screen';
@@ -7,7 +8,7 @@ import { colors, common } from '../config/theme';
 import { advanceCrochet, highlightedStitch } from '../games/crochetLogic';
 import type { CrochetState, CrochetAction } from '../games/crochetLogic';
 
-type Props = { onBack: () => void };
+type Props = { onWin: () => void; onBack: () => void };
 const { stitchGoal, stitchPositions } = gameSettings;
 
 // The reducer uses our editable settings for every accepted tap.
@@ -15,10 +16,11 @@ function crochetReducer(state: CrochetState, action: CrochetAction) {
   return advanceCrochet(state, action, stitchGoal, stitchPositions);
 }
 
-export function CrochetScreen({ onBack }: Props) {
+export function CrochetScreen({ onWin, onBack }: Props) {
   // completedStitches tracks both progress and the next highlighted position.
   const [state, dispatch] = useReducer(crochetReducer, { completedStitches: 0 });
   const isComplete = state.completedStitches === stitchGoal;
+  useWinStar(isComplete, onWin);
   const activeIndex = highlightedStitch(state.completedStitches, stitchPositions);
 
   // Include the visible step so duplicate taps from this render are ignored.
@@ -55,7 +57,7 @@ export function CrochetScreen({ onBack }: Props) {
           })}
         </View>
         <Text style={common.message} accessibilityLiveRegion="polite">
-          {isComplete ? 'Lovely work! Your little piece is finished. 🧶' : 'One gentle stitch at a time.'}
+          {isComplete ? 'Piece complete! +1 ⭐' : 'One gentle stitch at a time.'}
         </Text>
         {isComplete && <CozyButton label="Crochet again" onPress={() => dispatch({ type: 'reset' })} />}
       </View>

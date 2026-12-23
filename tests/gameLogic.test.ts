@@ -8,7 +8,7 @@ import {
   newMatchingState,
 } from '../src/games/matchingLogic';
 import { gameSettings } from '../src/config/gameSettings';
-import { spots, isNight } from '../src/config/roomLayout';
+import { spots, roomAspect, isNight } from '../src/config/roomLayout';
 
 // A fixed random source makes the shuffle repeatable for assertions.
 const deck = createDeck(() => 0.5);
@@ -141,11 +141,11 @@ test('room objects stay inside and remain distinct on small phones', () => {
   const values = Object.values(spots);
   for (const [x, y] of values) {
     assert.ok(
-      Math.min(x, 100 - x) * 2.6 >= 26 && Math.min(y, 100 - y) * 5.65 >= 26,
+      Math.min(x, 100 - x) * 2.6 >= 26 && Math.min(y, 100 - y) * 2.6 / roomAspect >= 26,
     );
     for (const [a, b] of values)
       if (x !== a || y !== b)
-        assert.ok(Math.abs(x - a) * 2.6 >= 52 || Math.abs(y - b) * 5.65 >= 52);
+        assert.ok(Math.abs(x - a) * 2.6 >= 52 || Math.abs(y - b) * 2.6 / roomAspect >= 52);
   }
 });
 test('Sudoku rejects duplicate rows, columns and boxes', () => {
