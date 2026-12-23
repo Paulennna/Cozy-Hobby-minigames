@@ -12,6 +12,7 @@ Use **npx** for the second command. [Xcode setup and merging a local copy](docs/
 ## What changed since the room prototype
 
 - Start previews the room. Settings at the upper right controls the included music loop. The bedroom uses the original sketch. Brick Break switches scenery with local time.
+- On iPhone, spread two fingers on the room to zoom up to 3×. Drag to explore, pinch inward or tap **Fit** to reset. In Simulator, hold Option while dragging to pinch.
 - Tap an object to highlight it and see its activity. Confirm with **Choose a game**. The lamp toggles immediately. The coloring book previews an upcoming activity.
 - The paper opens Sudoku, the phone opens Brick Break and the controller opens Star Catch. Matching and crochet remain playable.
 - Returning to the room ends the current round. Each win earns one star, including replay wins. Stars, music settings and lamp state last until the app closes. No account or server is required.

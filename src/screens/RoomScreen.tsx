@@ -1,6 +1,8 @@
 import { useState } from 'react';
 import {
   View,
+  ScrollView,
+  Platform,
   Image,
   Text,
   Pressable,
@@ -40,6 +42,7 @@ export function RoomScreen({
   const [menu, home] = useState(true);
   const [settings, show] = useState(false);
   const [lit, light] = useState(false);
+  const [resetKey, resetZoom] = useState(0);
   const [bounds, measure] = useState({ width: 0, height: 0 });
   if (hidden) return null;
   const width = Math.min(bounds.width, bounds.height * roomAspect);
@@ -50,7 +53,9 @@ export function RoomScreen({
       style={{ flex: 1, backgroundColor: '#fff' }}
       onLayout={(e) => measure(e.nativeEvent.layout)}
     >
-      <View
+      {/* Keep the drawing, glow and touch targets in one native zoom surface. */}
+      <ScrollView
+        key={`${menu}-${width}-${resetKey}`}
         style={{
           position: 'absolute',
           width,
@@ -58,91 +63,101 @@ export function RoomScreen({
           alignSelf: 'center',
           top: (bounds.height - width / roomAspect) / 2,
         }}
+        contentInsetAdjustmentBehavior="never"
+        scrollEnabled={!menu}
+        minimumZoomScale={1}
+        maximumZoomScale={menu ? 1 : 3}
+        bouncesZoom={false}
+        bounces={false}
+        showsVerticalScrollIndicator={false}
+        showsHorizontalScrollIndicator={false}
       >
-        <Image source={scene} resizeMode="contain" style={{ width: '100%', height: '100%' }} />
-        {lit &&
-          !menu &&
-          [124, 86].map((size) => (
-            <View
-              pointerEvents="none"
-              key={size}
-              style={{
-                position: 'absolute',
-                left: percent(spots.lamp[0]),
-                top: percent(spots.lamp[1]),
-                margin: -size / 2,
-                width: size,
-                height: size,
-                borderRadius: size,
-                backgroundColor: '#ffe58855',
-              }}
-            />
-          ))}
-        {!menu &&
-          (Object.keys(spots) as Item[]).map((id) => {
-            const [x, y, emoji, label] = spots[id];
-            const src =
-              (id === 'lamp' && lit && room.lampOn) || room.objects[id];
-            const active = id === selected;
-            return (
-              <Pressable
-                key={id}
-                accessibilityRole="button"
-                accessibilityState={{ selected: active }}
-                accessibilityLabel={
-                  id === 'lamp' ? label + (lit ? ' on' : ' off') : label
-                }
-                onPress={() => {
-                  select(id);
-                  if (id === 'lamp') light(!lit);
-                }}
-                style={({ pressed }) => ({
+        <View style={{ width, height: width / roomAspect }}>
+          <Image source={scene} resizeMode="contain" style={{ width: '100%', height: '100%' }} />
+          {lit &&
+            !menu &&
+            [124, 86].map((size) => (
+              <View
+                pointerEvents="none"
+                key={size}
+                style={{
                   position: 'absolute',
-                  left: `${x}%`,
-                  top: `${y}%`,
-                  width: 52,
-                  height: 52,
-                  margin: -26,
-                  borderRadius: 18,
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  borderWidth: active ? 3 : 1,
-                  borderColor: active ? '#fff4b0' : '#fffcdf99',
-                  backgroundColor:
-                    active || pressed
-                      ? '#ffcf72cc'
-                      : src || id === 'lamp'
-                        ? 'transparent'
-                        : '#fff6dfdf',
-                })}
-              >
-                {src ? (
-                  <Image
-                    source={src}
-                    resizeMode="contain"
-                    style={{ width: '100%', height: '100%' }}
-                  />
-                ) : id !== 'lamp' ? (
-                  <Text style={{ fontSize: 29 }}>{emoji}</Text>
-                ) : (
-                  <Text
-                    style={{
-                      position: 'absolute',
-                      right: -3,
-                      top: -5,
-                      color: '#784a29',
-                      backgroundColor: colors.highlight,
-                      borderRadius: 9,
-                    }}
-                  >
-                    {' '}
-                    ✦{' '}
-                  </Text>
-                )}
-              </Pressable>
-            );
-          })}
-      </View>
+                  left: percent(spots.lamp[0]),
+                  top: percent(spots.lamp[1]),
+                  margin: -size / 2,
+                  width: size,
+                  height: size,
+                  borderRadius: size,
+                  backgroundColor: '#ffe58855',
+                }}
+              />
+            ))}
+          {!menu &&
+            (Object.keys(spots) as Item[]).map((id) => {
+              const [x, y, emoji, label] = spots[id];
+              const src =
+                (id === 'lamp' && lit && room.lampOn) || room.objects[id];
+              const active = id === selected;
+              return (
+                <Pressable
+                  key={id}
+                  accessibilityRole="button"
+                  accessibilityState={{ selected: active }}
+                  accessibilityLabel={
+                    id === 'lamp' ? label + (lit ? ' on' : ' off') : label
+                  }
+                  onPress={() => {
+                    select(id);
+                    if (id === 'lamp') light(!lit);
+                  }}
+                  style={({ pressed }) => ({
+                    position: 'absolute',
+                    left: `${x}%`,
+                    top: `${y}%`,
+                    width: 52,
+                    height: 52,
+                    margin: -26,
+                    borderRadius: 18,
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    borderWidth: active ? 3 : 1,
+                    borderColor: active ? '#fff4b0' : '#fffcdf99',
+                    backgroundColor:
+                      active || pressed
+                        ? '#ffcf72cc'
+                        : src || id === 'lamp'
+                          ? 'transparent'
+                          : '#fff6dfdf',
+                  })}
+                >
+                  {src ? (
+                    <Image
+                      source={src}
+                      resizeMode="contain"
+                      style={{ width: '100%', height: '100%' }}
+                    />
+                  ) : id !== 'lamp' ? (
+                    <Text style={{ fontSize: 29 }}>{emoji}</Text>
+                  ) : (
+                    <Text
+                      style={{
+                        position: 'absolute',
+                        right: -3,
+                        top: -5,
+                        color: '#784a29',
+                        backgroundColor: colors.highlight,
+                        borderRadius: 9,
+                      }}
+                    >
+                      {' '}
+                      ✦{' '}
+                    </Text>
+                  )}
+                </Pressable>
+              );
+            })}
+        </View>
+      </ScrollView>
       <SafeAreaView
         pointerEvents="box-none"
         style={{
@@ -165,6 +180,19 @@ export function RoomScreen({
             />
           )}
           <Text style={[common.message, { color: colors.ink }]}>⭐ {stars}</Text>
+          {!menu && Platform.OS === 'ios' && (
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel="Reset room zoom"
+              onPress={() => resetZoom(key => key + 1)}
+              style={({ pressed }) => ({
+                paddingHorizontal: 12, minHeight: 44, justifyContent: 'center',
+                backgroundColor: pressed ? colors.sage : colors.cream, borderRadius: 18,
+              })}
+            >
+              <Text style={common.message}>Fit</Text>
+            </Pressable>
+          )}
           <CozyButton icon image={menuArt.settings} label="Settings" onPress={() => show(true)} />
         </View>
         {menu && (
@@ -193,7 +221,7 @@ export function RoomScreen({
                 accessibilityLiveRegion="polite"
                 style={{ fontSize: 18, color: colors.ink, fontWeight: '700' }}
               >
-                {selected ? spots[selected][3] : 'Tap an object to explore'}
+                {selected ? spots[selected][3] : Platform.OS === 'ios' ? 'Tap an object or pinch to zoom' : 'Tap an object to explore'}
               </Text>
               <Text style={{ color: colors.muted }}>
                 {selected === 'lamp'
