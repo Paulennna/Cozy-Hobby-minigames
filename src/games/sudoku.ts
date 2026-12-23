@@ -33,3 +33,56 @@ export function puzzle() {
     return digits[Number(seed[reverse ? 80 - j : j]) - 1] ?? 0;
   });
 }
+
+// Every permutation of our seed can be solved by forced moves alone.
+// Derive the answer once from the locked clues, never from player guesses.
+export function startSudoku(initial = puzzle()) {
+  const answer = initial.slice();
+  while (!solved(answer)) {
+    let progress = false;
+    for (let i = 0; i < answer.length; i++) {
+      if (answer[i]) continue;
+      const options = [1, 2, 3, 4, 5, 6, 7, 8, 9].filter(n =>
+        !answer.some((value, j) => value === n && peers(i, j)),
+      );
+      if (options.length === 1) {
+        answer[i] = options[0];
+        progress = true;
+      }
+    }
+    if (!progress) throw new Error('Sudoku seed requires guessing or is invalid');
+  }
+  const history: { index: number; previous: number }[] = [];
+  return { initial, answer, board: initial, selected: initial.indexOf(0), history };
+}
+
+type Round = ReturnType<typeof startSudoku>;
+
+export function incorrect(round: Round, i: number) {
+  return round.board[i] !== 0 && round.board[i] !== round.answer[i];
+}
+
+export function move(round: Round, action: number | 'hint' | 'undo'): Round {
+  const { board, answer, history, selected, initial } = round;
+  if (solved(board)) return round;
+  if (action === 'undo') {
+    const last = history[history.length - 1];
+    if (!last) return round;
+    const restored = board.slice();
+    restored[last.index] = last.previous;
+    return { ...round, selected: last.index, board: restored, history: history.slice(0, -1) };
+  }
+  let index = selected;
+  if (action === 'hint' && board[index] === answer[index]) {
+    index = board.findIndex((_, i) => incorrect(round, i));
+    if (index < 0) index = board.indexOf(0);
+  }
+  const value = action === 'hint' ? answer[index] : action;
+  if (index < 0 || initial[index] || board[index] === value) return round;
+  const next = board.slice();
+  next[index] = value;
+  return {
+    ...round, board: next, selected: index,
+    history: [...history, { index, previous: board[index] }],
+  };
+}

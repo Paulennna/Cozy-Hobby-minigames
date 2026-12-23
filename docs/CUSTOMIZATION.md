@@ -6,7 +6,7 @@ App.tsx owns the active activity and expo-audio player. RoomScreen remains mount
 
 src/games/sudoku.ts stores one 81-character puzzle in row order. A zero means empty. A new game shuffles the digits with Fisher–Yates, optionally swaps rows with columns by transposing the board, and optionally rotates it 180°. These operations preserve all Sudoku constraints and the unique solution. Variations have the same underlying difficulty. To add difficulty levels, supply additional validated seeds.
 
-For a zero-based cell i, the row is floor(i / 9), column is i modulo 9 and the box is given by floor(i / 27) and floor((i modulo 9) / 3). Two different cells sharing a row, column or box cannot have the same nonzero value. The screen keeps the original clues separate from the working board, locks clues, highlights peers, marks both ends of a duplicate red and accepts a full conflict-free grid. A legal entry may still lead to a dead end. Select a square and use ⌫ to reconsider a move.
+For a zero-based cell i, the row is floor(i / 9), column is i modulo 9 and the box is given by floor(i / 27) and floor((i modulo 9) / 3). Two different cells sharing a row, column or box cannot have the same nonzero value. The game solves the original clues once using forced moves. Correct entries appear green and mistakes appear red, even without duplicates. Hint fills the selected square, or fixes a mistake or fills a blank if the selection is correct. Undo reverses entries, erasures and hints until the puzzle is complete.
 
 The automated test fills only cells with exactly one legal digit. Reaching a full valid grid by forced moves proves this puzzle has a unique solution. A future harder puzzle might need more advanced techniques or a solution-counting solver in its test.
 

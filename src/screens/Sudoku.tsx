@@ -4,16 +4,14 @@ import { View, Text, Pressable } from 'react-native';
 import { Screen } from '../components/Screen';
 import { CozyButton } from '../components/CozyButton';
 import { colors, common } from '../config/theme';
-import { puzzle, peers, conflict, solved } from '../games/sudoku';
+import { startSudoku, move, peers, incorrect, solved } from '../games/sudoku';
 export function Sudoku({ onWin, onBack }: { onWin: () => void; onBack: () => void }) {
-  const [initial, setInitial] = useState(puzzle);
-  const [board, setBoard] = useState(initial);
-  const [selected, select] = useState(initial.indexOf(0));
+  const [round, setRound] = useState(() => startSudoku());
+  const { board, initial, selected, history } = round;
   const won = solved(board);
   useWinStar(won, onWin);
-  function enter(value: number) {
-    if (!won && !initial[selected])
-      setBoard(board.map((n, i) => (selected === i ? value : n)));
+  function enter(action: number | 'hint' | 'undo') {
+    setRound(current => move(current, action));
   }
   return (
     <Screen>
@@ -27,14 +25,14 @@ export function Sudoku({ onWin, onBack }: { onWin: () => void; onBack: () => voi
           <View key={r} style={{ flexDirection: 'row' }}>
             {board.slice(r * 9, r * 9 + 9).map((v, c) => {
               const i = r * 9 + c;
-              const bad = conflict(board, i);
+              const bad = incorrect(round, i);
               return (
                 <Pressable
                   key={i}
                   disabled={!!initial[i] || won}
-                  onPress={() => select(i)}
+                  onPress={() => setRound(current => ({ ...current, selected: i }))}
                   accessibilityRole="button"
-                  accessibilityLabel={`Row ${r + 1}, column ${c + 1}, ${v || 'empty'} ${initial[i] ? 'given' : ''} ${bad ? 'duplicate' : ''}`}
+                  accessibilityLabel={`Row ${r + 1}, column ${c + 1}, ${v || 'empty'} ${initial[i] ? 'given' : ''} ${bad ? 'incorrect' : v && !initial[i] ? 'correct' : ''}`}
                   accessibilityState={{ selected: i === selected }}
                   style={{
                     flex: 1,
@@ -73,11 +71,11 @@ export function Sudoku({ onWin, onBack }: { onWin: () => void; onBack: () => voi
           </View>
         ))}
       </View>
-      <Text style={common.subtitle}>
+      <Text accessibilityLiveRegion="polite" style={common.subtitle}>
         {won
           ? 'Puzzle solved! +1 ⭐'
-          : board.some((_, i) => conflict(board, i))
-            ? 'Check the red duplicates.'
+          : board.some((_, i) => incorrect(round, i))
+            ? 'Try again in the red squares.'
             : board.filter((n) => !n).length + ' squares left'}
       </Text>
       <View style={{ gap: 6 }}>
@@ -106,15 +104,27 @@ export function Sudoku({ onWin, onBack }: { onWin: () => void; onBack: () => voi
           </View>
         ))}
       </View>
-      <CozyButton
-        label="New puzzle"
-        onPress={() => {
-          const next = puzzle();
-          setInitial(next);
-          setBoard(next);
-          select(next.indexOf(0));
-        }}
-      />
+      <View style={{ flexDirection: 'row', gap: 8 }}>
+        {(['undo', 'hint'] as const).map(action => {
+          const disabled = won || (action === 'undo' && !history.length);
+          return (
+            <Pressable
+              key={action}
+              accessibilityRole="button"
+              accessibilityState={{ disabled }}
+              disabled={disabled}
+              onPress={() => enter(action)}
+              style={({ pressed }) => ({
+                flex: 1, justifyContent: 'center', borderRadius: 14,
+                backgroundColor: colors.peach, opacity: disabled ? 0.45 : pressed ? 0.7 : 1,
+              })}
+            >
+              <Text style={common.message}>{action === 'hint' ? 'Hint' : 'Undo'}</Text>
+            </Pressable>
+          );
+        })}
+        <CozyButton label="New puzzle" onPress={() => setRound(startSudoku())} />
+      </View>
       <CozyButton secondary label="Back to Room" onPress={onBack} />
     </Screen>
   );
