@@ -55,14 +55,10 @@ export function RoomScreen({
     >
       {/* Keep the drawing, glow and touch targets in one native zoom surface. */}
       <ScrollView
-        key={`${menu}-${width}-${resetKey}`}
-        style={{
-          position: 'absolute',
-          width,
-          height: width / roomAspect,
-          alignSelf: 'center',
-          top: (bounds.height - width / roomAspect) / 2,
-        }}
+        key={`${menu}-${bounds.width}-${bounds.height}-${resetKey}`}
+        style={StyleSheet.absoluteFill}
+        centerContent
+        contentContainerStyle={Platform.OS === 'ios' ? undefined : styles.centered}
         contentInsetAdjustmentBehavior="never"
         scrollEnabled={!menu}
         minimumZoomScale={1}
@@ -286,6 +282,11 @@ export function RoomScreen({
   );
 }
 const styles = StyleSheet.create({
+  centered: {
+    flexGrow: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
   paper: {
     backgroundColor: '#fff8e9f7',
     borderRadius: 24,
